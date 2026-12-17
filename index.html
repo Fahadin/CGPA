@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniGPA — Semester & Course CGPA Calculator</title>
+<style>
+:root{--bg:#f4f7fb;--ink:#172033;--muted:#68758b;--line:#e4eaf2;--brand:#4f46e5;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#312e81,#5b4ce2 60%,#7c3aed);color:white;padding:34px 20px 62px}.wrap{max-width:1100px;margin:auto;padding:0 18px}
+.brand{font-size:20px;font-weight:850}.tag{float:right;border:1px solid #ffffff66;border-radius:30px;padding:5px 10px;font-size:12px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:27px 0 9px}.sub{color:#e0e7ff;margin:0}
+main{margin-top:-35px;padding-bottom:45px}.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.card,.semester{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 25px #1e293b0a}
+h2{font-size:18px;margin:0 0 5px}.hint,.note{color:var(--muted);font-size:13px}.hint{margin:0 0 16px}
+.semester{margin:14px 0;padding:16px}.semhead{display:flex;gap:10px;align-items:center;margin-bottom:12px}.semhead input{font-weight:750;font-size:16px;flex:1}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+input,select{width:100%;border:1px solid #d9e1ed;border-radius:9px;padding:10px;background:white;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #4f46e533;border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;min-width:460px}th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:8px;border-bottom:1px solid var(--line)}td{padding:7px;border-bottom:1px solid #edf1f6}td input,td select{padding:8px}
+.tablewrap{overflow-x:auto}.btn{border:0;border-radius:9px;padding:10px 13px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--brand);color:#fff}.secondary{background:#eef0ff;color:#3730a3}.quiet{background:#f0f3f8;color:#43506a}.remove{background:#fff0f0;color:#c0394b;padding:8px 10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.semresult{font-size:13px;color:#4338ca;font-weight:750;margin-top:10px}
+.result{background:linear-gradient(145deg,#f4f3ff,#f8faff);border:1px solid #e4e1ff;border-radius:14px;padding:16px;margin-top:13px}.result small{color:var(--muted);font-weight:700}.big{font-size:40px;font-weight:850;color:#4338ca;line-height:1.2;margin:4px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.stat{background:white;border:1px solid var(--line);border-radius:11px;padding:11px}.stat strong{display:block;font-size:19px}.stat span{font-size:12px;color:var(--muted)}
+.toast{display:none;margin-top:12px;padding:10px;background:#e8f7f1;color:#087f5b;border-radius:9px;font-size:13px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.card{padding:16px}.tag{float:none;display:inline-block;margin-left:8px}.semhead{flex-wrap:wrap}}\n.btn:disabled{opacity:.45;cursor:not-allowed}
+@media print{header{padding:15px}.layout{display:block}.actions{display:none}.card,.semester{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">✦ UniGPA <span class="tag">UNIVERSITY CGPA CALCULATOR</span></div>
+<h1>Manage every semester.<br>Track your CGPA.</h1><p class="sub">Add multiple semesters and as many courses as you need. Semester GPA and overall CGPA calculate automatically.</p></div></header>
+<main class="wrap"><div class="layout">
+<section class="card">
+<h2>Academic record</h2><p class="hint">Create a semester, then add its courses, credits and grades.</p>
+<div id="semesters"></div>
+<div class="actions"><button class="btn primary" id="addSemester">＋ Add semester</button><button class="btn secondary" id="save">Save on this device</button><button class="btn quiet" id="print">Print / PDF</button></div>
+<div class="toast" id="toast" role="status"></div>
+<p class="note">Common Bangladesh 4.00 grade scale is used. Your university may have a different grading policy.</p>
+</section>
+<aside class="card">
+<h2>Overall result</h2><p class="hint">Combined result for all semesters entered.</p>
+<div class="result"><small>CUMULATIVE CGPA</small><div class="big" id="cgpa">0.00</div><small id="cgpaLabel">Across all entered semesters</small></div>
+<div class="stats"><div class="stat"><strong id="semCount">0</strong><span>Semesters</span></div><div class="stat"><strong id="courseCount">0</strong><span>Courses</span></div><div class="stat"><strong id="credits">0</strong><span>Total credits</span></div><div class="stat"><strong id="points">0.00</strong><span>Quality points</span></div></div>
+<p class="note">CGPA is calculated as total quality points ÷ total course credits. All semesters are weighted by credits.</p>
+
+<div class="privacy-box" style="margin-top:18px;padding:14px;border:1px solid #dfe5ef;border-radius:12px;background:#fbfcff">
+ <h3 style="font-size:15px;margin:0 0 6px">Share your result (optional)</h3>
+ <p class="note" style="margin:0 0 10px">With your consent, UniGPA sends your calculator results, semester/course details, device type, browser and visit time to the website owner's private Google Sheet. Approximate location is optional and requested separately. No name, phone number or email is collected.</p>
+ <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;margin:10px 0"><input id="shareConsent" type="checkbox" style="width:auto;margin-top:3px"><span>I have read the notice and agree to share the listed calculator data with the UniGPA website owner.</span></label>
+ <label style="display:flex;gap:9px;align-items:flex-start;font-size:13px;margin:10px 0"><input id="locationConsent" type="checkbox" style="width:auto;margin-top:3px"><span>I also agree to share approximate location (rounded to about 1 km). My browser will ask for location permission.</span></label>
+ <div class="actions"><button class="btn secondary" id="getLocation" type="button">Allow approximate location</button><button class="btn primary" id="sendResult" type="button" disabled>Share my result</button></div>
+ <p class="note" id="privacyStatus" role="status" aria-live="polite" style="margin-bottom:0">Nothing is sent unless you check consent and press “Share my result”.</p>
+</div>
+<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">Grade point scale</summary><div id="gradeScale" class="note"></div></details>
+</aside></div></main>
+<script>
+const grades=[["A+",4],["A",3.75],["A-",3.5],["B+",3.25],["B",3],["B-",2.75],["C+",2.5],["C",2.25],["D",2],["F",0]];
+const root=document.getElementById('semesters');
+const options=grades.map(([g,p])=>`<option value="${p}">${g} (${p.toFixed(2)})</option>`).join('');
+document.getElementById('gradeScale').innerHTML=grades.map(([g,p])=>`${g}: ${p.toFixed(2)}`).join(' · ');
+let nextId=1;
+function addSemester(title='Semester '+nextId,courses=[{}]){
+ const id=nextId++;
+ const box=document.createElement('div');box.className='semester';box.dataset.id=id;
+ box.innerHTML=`<div class="semhead"><input class="semname" aria-label="Semester name" value="${String(title).replaceAll('"','&quot;')}" placeholder="e.g. Spring 2026"><button class="btn remove-sem remove">Remove semester</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Course name / code</th><th>Credits</th><th>Grade</th><th></th></tr></thead><tbody></tbody></table></div>
+ <div class="actions"><button class="btn secondary addCourse">＋ Add course</button></div><div class="semresult">Semester GPA: <span class="gpa">0.00</span> · <span class="semcredits">0</span> credits · <span class="semcourses">0</span> courses</div>`;
+ box.querySelector('.remove-sem').onclick=()=>{box.remove();calculate()};
+ box.querySelector('.addCourse').onclick=()=>addCourse(box);
+ box.querySelector('.semname').addEventListener('input',calculate);
+ root.appendChild(box);
+ const body=box.querySelector('tbody');body.innerHTML='';
+ courses.forEach(c=>addCourse(box,c.name||'',c.credit??3,c.grade??4));
+ calculate();
+}
+function addCourse(semester,name='',credit=3,grade=4){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input aria-label="Course name" placeholder="e.g. CSE 101" value="${String(name).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}"></td><td><input aria-label="Credits" type="number" min="0" step=".5" value="${credit}"></td><td><select aria-label="Grade">${options}</select></td><td><button class="btn remove" aria-label="Remove course">✕</button></td>`;
+ tr.querySelector('select').value=grade;
+ tr.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calculate));
+ tr.querySelector('.remove').onclick=()=>{tr.remove();calculate()};
+ semester.querySelector('tbody').appendChild(tr);calculate();
+}
+function calculate(){
+ let allCredits=0,allPoints=0,totalCourses=0,semCount=0;
+ root.querySelectorAll('.semester').forEach(box=>{
+  semCount++;let csum=0,psum=0,count=0;
+  box.querySelectorAll('tbody tr').forEach(row=>{
+   const c=Math.max(0,Number(row.cells[1].querySelector('input').value)||0);
+   const p=Number(row.cells[2].querySelector('select').value);
+   csum+=c;psum+=c*p;count++;
+  });
+  const gpa=csum?psum/csum:0;
+  box.querySelector('.gpa').textContent=gpa.toFixed(2);
+  box.querySelector('.semcredits').textContent=csum.toFixed(1);
+  box.querySelector('.semcourses').textContent=count;
+  allCredits+=csum;allPoints+=psum;totalCourses+=count;
+ });
+ document.getElementById('cgpa').textContent=allCredits?(allPoints/allCredits).toFixed(2):'0.00';
+ document.getElementById('cgpaLabel').textContent=`Across ${semCount} semester${semCount===1?'':'s'}`;
+ document.getElementById('semCount').textContent=semCount;
+ document.getElementById('courseCount').textContent=totalCourses;
+ document.getElementById('credits').textContent=allCredits.toFixed(1);
+ document.getElementById('points').textContent=allPoints.toFixed(2);
+}
+function getData(){return [...root.querySelectorAll('.semester')].map(box=>({title:box.querySelector('.semname').value,courses:[...box.querySelectorAll('tbody tr')].map(r=>({name:r.cells[0].querySelector('input').value,credit:r.cells[1].querySelector('input').value,grade:r.cells[2].querySelector('select').value}))}));}
+document.getElementById('addSemester').onclick=()=>addSemester();
+document.getElementById('save').onclick=()=>{localStorage.setItem('unigpa-multi-data',JSON.stringify(getData()));let t=document.getElementById('toast');t.textContent='Your semesters and courses have been saved on this device.';t.style.display='block'};
+document.getElementById('print').onclick=()=>window.print();
+try{const saved=JSON.parse(localStorage.getItem('unigpa-multi-data')||'null');if(Array.isArray(saved)&&saved.length)saved.forEach(s=>addSemester(s.title,s.courses));}catch(e){}
+if(!root.children.length){addSemester('Semester 1',[{},{}]);}
+calculate();
+
+// Google Apps Script Web App URL: replace this placeholder with your deployed /exec URL.
+const GOOGLE_SHEETS_WEB_APP_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+let approximateLocation = "";
+const shareConsent = document.getElementById("shareConsent");
+const locationConsent = document.getElementById("locationConsent");
+const sendButton = document.getElementById("sendResult");
+const privacyStatus = document.getElementById("privacyStatus");
+
+function refreshShareButton() { sendButton.disabled = !shareConsent.checked; }
+shareConsent.addEventListener("change", refreshShareButton);
+locationConsent.addEventListener("change", () => { if (!locationConsent.checked) approximateLocation = ""; });
+
+document.getElementById("getLocation").addEventListener("click", () => {
+  if (!locationConsent.checked) {
+    privacyStatus.textContent = "First check the optional approximate-location consent box.";
+    return;
+  }
+  if (!navigator.geolocation) {
+    privacyStatus.textContent = "Location is not supported by this browser.";
+    return;
+  }
+  privacyStatus.textContent = "Waiting for your browser location permission…";
+  navigator.geolocation.getCurrentPosition(pos => {
+    // Round to 2 decimal places (~1 km); never transmit precise coordinates.
+    approximateLocation = `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+    privacyStatus.textContent = "Approximate location received. It will be included only if you share your result.";
+  }, () => {
+    approximateLocation = "";
+    privacyStatus.textContent = "Location was not shared. You can still submit without it.";
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+});
+
+function getDeviceType() {
+  const ua = navigator.userAgent || "";
+  if (/tablet|ipad/i.test(ua)) return "Tablet";
+  if (/mobi|android|iphone/i.test(ua)) return "Mobile";
+  return "Desktop";
+}
+function getBrowserName() {
+  const ua = navigator.userAgent || "";
+  if (/Edg\//.test(ua)) return "Edge";
+  if (/OPR\//.test(ua)) return "Opera";
+  if (/Firefox\//.test(ua)) return "Firefox";
+  if (/Chrome\//.test(ua)) return "Chrome";
+  if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) return "Safari";
+  return "Other / Unidentified";
+}
+function buildSharePayload() {
+  const semesters = [...root.querySelectorAll(".semester")].map(box => {
+    let credits = 0, qualityPoints = 0;
+    const courses = [...box.querySelectorAll("tbody tr")].map(row => {
+      const course = row.cells[0].querySelector("input").value.trim();
+      const c = Math.max(0, Number(row.cells[1].querySelector("input").value) || 0);
+      const gp = Number(row.cells[2].querySelector("select").value);
+      credits += c; qualityPoints += c * gp;
+      return { course, credits: c, gradePoint: gp };
+    });
+    return { semester: box.querySelector(".semname").value.trim(),
+      semesterGPA: credits ? Number((qualityPoints / credits).toFixed(2)) : 0,
+      credits: Number(credits.toFixed(2)), courses };
+  });
+  const totalCredits = semesters.reduce((a, s) => a + s.credits, 0);
+  const qualityPoints = semesters.reduce((a, s) =>
+    a + s.courses.reduce((q, c) => q + c.credits * c.gradePoint, 0), 0);
+  return {
+    consent: true, deviceType: getDeviceType(), browser: getBrowserName(),
+    approximateLocation: locationConsent.checked ? approximateLocation : "",
+    semesters, semesterCount: semesters.length,
+    courseCount: semesters.reduce((a, s) => a + s.courses.length, 0),
+    totalCredits: Number(totalCredits.toFixed(2)),
+    cgpa: totalCredits ? Number((qualityPoints / totalCredits).toFixed(2)) : 0
+  };
+}
+sendButton.addEventListener("click", async () => {
+  if (!shareConsent.checked) return;
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(GOOGLE_SHEETS_WEB_APP_URL)) {
+    privacyStatus.textContent = "Google Sheets is not connected yet. The website owner must add the deployed Apps Script Web App URL.";
+    return;
+  }
+  const payload = buildSharePayload();
+  if (!payload.totalCredits) {
+    privacyStatus.textContent = "Add at least one course with credits before sharing.";
+    return;
+  }
+  sendButton.disabled = true;
+  privacyStatus.textContent = "Sending the information you agreed to share…";
+  try {
+    // no-cors is used for the simple text/plain Apps Script POST.
+    // Browser security prevents reading the server response in this mode.
+    await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    privacyStatus.textContent = "Share request sent. The browser cannot independently verify the Google Sheets response.";
+    shareConsent.checked = false; locationConsent.checked = false; approximateLocation = "";
+  } catch (e) {
+    privacyStatus.textContent = "Could not send your result. Please try again later.";
+  } finally { refreshShareButton(); }
+});
+
+</script></body></html>
